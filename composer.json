@@ -1,0 +1,36 @@
+{
+  "name": "bradtipper/silverstripe-dataobject-json",
+  "description": "Configure DataObjects (including pages under a holder page) and taxonomies from JSON or YAML files committed with the code. Synced on dev/build.",
+  "type": "silverstripe-vendormodule",
+  "license": "BSD-3-Clause",
+  "require": {
+    "php": "^8.3",
+    "silverstripe/framework": "^6.0",
+    "symfony/yaml": "^7.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.3"
+  },
+  "suggest": {
+    "silverstripe/cms": "Collections of pages under a holder page",
+    "silverstripe/taxonomy": "Taxonomy trees defined in files and referenced from records"
+  },
+  "autoload": {
+    "psr-4": {
+      "BradTipper\\DataObjectJson\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "BradTipper\\DataObjectJson\\Tests\\": "tests/"
+    }
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "config": {
+    "allow-plugins": {
+      "composer/installers": true,
+      "silverstripe/vendor-plugin": true
+    }
+  }
+}

@@ -1,0 +1,20 @@
+---
+Name: dataobject-json
+# After elemental-json (when installed), so holder pages it creates exist before their children are synced.
+After:
+  - '#elemental-json'
+---
+SilverStripe\Assets\File:
+  extensions:
+    DataObjectJsonManagedFile: BradTipper\DataObjectJson\Extensions\ManagedFileExtension
+SilverStripe\Dev\Command\DbBuild:
+  extensions:
+    DataObjectJsonSync: BradTipper\DataObjectJson\Extensions\SyncOnBuildExtension
+BradTipper\DataObjectJson\DataObjectJson:
+  # Relative to the project root. Record files live in <content_dir>/data, taxonomies in <content_dir>/taxonomies,
+  # committed assets in <content_dir>/assets.
+  content_dir: app/content
+  asset_folder: Managed
+  publish: true
+  # name => {class, holder, dir, holder_relation, match, taxonomies, on_missing}. See the README.
+  collections: {}
