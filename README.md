@@ -8,27 +8,32 @@ products), and the **taxonomies** they are tagged with.
 - A **collection** maps a folder of files to a class and, optionally, a holder page.
 - Records are **created and updated on `dev/build`** (every deploy runs it), or with `sake tasks:dataobject-json-sync`.
 - Existing records are **adopted** on the first sync, not duplicated.
-- Assets are only files committed next to the content, imported into the read-only `Managed` media folder.
+- Assets are only committed files (beside the record file, or in the shared assets folder), imported into a read-only media folder.
 
 ## Install
 
 ```sh
 composer config repositories.dataobject-json vcs https://github.com/brad-tipper/silverstripe-dataobject-json
-composer require bradtipper/silverstripe-dataobject-json:^0.1
+composer require bradtipper/silverstripe-dataobject-json:^0.2
 ```
 
 ## Layout
 
 ```text
 app/content/
-  data/
-    work/                  the "work" collection; a file's name is the record's key (and URL segment for pages)
-      venture-build.yml
+  work/                    the "work" collection; a file's name is the record's key (and URL segment for pages)
+    venture-build.yml
+    venture-build/
+      cover.jpg            referenced from venture-build.yml as @cover.jpg
   taxonomies/
     category.yml
-  assets/
-    work/venture-build.jpg    referenced as @work/venture-build.jpg
+  assets/                  any structure you like, for shared files
+    icons/arrow.svg        referenced from any file as @icons/arrow.svg
 ```
+
+`@path` is looked up in the folder named after the record file first, then in `assets/`; matching both is an error.
+Files are imported under `asset_folder` (default `Managed`) and are read-only in the CMS while the committed file
+exists. Once it is removed from the repository, the imported copy can be deleted in the CMS.
 
 ## Collections
 
@@ -38,7 +43,7 @@ BradTipper\DataObjectJson\DataObjectJson:
     work:
       class: App\Pages\WorkItem    # required
       holder: work                 # slug of the holder page
-      dir: work                    # folder under data/ (default: the collection name)
+      dir: work                    # folder under app/content/ (default: the collection name)
       taxonomies:                  # relation => root term its values are under
         Categories: Category
       on_missing: delete           # file removed: 'release' (default, keep and unlock) or 'delete'
@@ -56,16 +61,16 @@ A missing collection folder is skipped, so it is never read as "delete everythin
 ## A record file
 
 ```yaml
-# app/content/data/work/venture-build.yml
+# app/content/work/venture-build.yml
 title: Venture Build               # db fields: snake_case, camelCase or the field name
 work_date: 2022-05-04
-cover: '@work/venture-build.jpg'   # has_one to a file
+cover: '@cover.jpg'          # has_one to a file
 categories: [Branding, Web]        # many_many: names
 client_record: acme                # has_one: a name (see below)
 content: |-
-  <p>HTML, with <img src="@work/detail.jpg" alt="Detail"> and <a href="page:about">page links</a>.</p>
+  <p>HTML, with <img src="@detail.jpg" alt="Detail"> and <a href="page:about">page links</a>.</p>
 images:                            # has_many: owned child records, matched by position
-  - {caption: One, image: '@work/one.jpg'}
+  - {caption: One, image: '@one.jpg'}
 ```
 
 Anything that is not a field or relation is an error naming the file and path.

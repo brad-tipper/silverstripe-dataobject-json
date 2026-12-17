@@ -68,4 +68,10 @@ class ContentLoaderTest extends TestCase
         $this->expectException(ContentException::class);
         Collection::fromConfig('work', ['class' => 'App\\Work', 'typo' => 1]);
     }
+
+    public function testReservedFoldersAreRefused(): void
+    {
+        $this->expectException(ContentException::class);
+        Collection::fromConfig('assets', ['class' => 'App\\Work']);
+    }
 }

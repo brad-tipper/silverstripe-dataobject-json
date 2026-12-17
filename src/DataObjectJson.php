@@ -33,11 +33,6 @@ final class DataObjectJson
         return self::contentDir() . '/assets';
     }
 
-    public static function dataDir(): string
-    {
-        return self::contentDir() . '/data';
-    }
-
     public static function taxonomiesDir(): string
     {
         return self::contentDir() . '/taxonomies';
