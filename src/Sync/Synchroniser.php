@@ -56,13 +56,13 @@ class Synchroniser
                     continue;
                 }
                 try {
-                    $dir = DataObjectJson::dataDir() . '/' . $collection->dir;
+                    $dir = DataObjectJson::contentDir() . '/' . $collection->dir;
                     if (!is_dir($dir)) {
                         // Never treat a missing folder as "every record was removed".
-                        $this->say("<comment>$name: no folder data/{$collection->dir}, skipped</comment>");
+                        $this->say("<comment>$name: no folder {$collection->dir}, skipped</comment>");
                         continue;
                     }
-                    $files = (new ContentLoader())->load($dir, "data/{$collection->dir}");
+                    $files = (new ContentLoader())->load($dir, $collection->dir);
                     $holder = $this->holder($collection, $dryRun);
                 } catch (\Throwable $e) {
                     $this->fail($report, $name, $e);
@@ -91,6 +91,7 @@ class Synchroniser
     private function syncRecord(Collection $collection, ?DataObject $holder, RecordFile $file, bool $dryRun, bool $force, SyncReport $report): void
     {
         $label = "{$collection->name}/{$file->key}";
+        $this->assets->forRecord($file->relativePath);
         $hash = $this->hashFor($file, $holder);
         $state = RecordState::forKey($collection->name, $file->key);
         $record = $state?->record();
@@ -162,6 +163,7 @@ class Synchroniser
             $record = $item['record'];
             $label = "{$item['collection']->name}/{$item['file']->key}";
             try {
+                $this->assets->forRecord($item['file']->relativePath);
                 foreach ($item['deferred'] as $apply) {
                     $apply();
                 }

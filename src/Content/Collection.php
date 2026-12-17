@@ -12,7 +12,7 @@ final class Collection
     /**
      * @param class-string $class
      * @param string|null $holder slug of the holder page (`work`, `help/articles`)
-     * @param string $dir folder under <content_dir>/data
+     * @param string $dir folder under <content_dir>
      * @param string|null $holderRelation has_one on the records that points at the holder (non-page classes)
      * @param string|null $match db field used to adopt an existing record on the first sync (non-page classes)
      * @param array<string, string> $taxonomies relation name => root taxonomy term its values live under
@@ -44,11 +44,15 @@ final class Collection
         if (!in_array($onMissing, ['release', 'delete'], true)) {
             throw new ContentException("Collection '$name': on_missing must be 'release' or 'delete'.");
         }
+        $dir = trim((string) ($settings['dir'] ?? $name), '/');
+        if ($dir === '' || $dir === 'assets' || $dir === 'taxonomies' || str_contains($dir, '..')) {
+            throw new ContentException("Collection '$name': '$dir' cannot be used as a folder.");
+        }
         return new self(
             $name,
             (string) $settings['class'],
             isset($settings['holder']) ? trim((string) $settings['holder'], '/') : null,
-            trim((string) ($settings['dir'] ?? $name), '/'),
+            $dir,
             isset($settings['holder_relation']) ? (string) $settings['holder_relation'] : null,
             isset($settings['match']) ? (string) $settings['match'] : null,
             (array) ($settings['taxonomies'] ?? []),
