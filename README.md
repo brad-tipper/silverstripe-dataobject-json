@@ -1,3 +1,5 @@
+> **Beta:** this repo is considered beta and should not be used in production.
+
 # silverstripe-dataobject-json
 
 Configure DataObjects from JSON or YAML files committed with the code. The sibling of
